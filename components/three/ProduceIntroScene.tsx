@@ -206,7 +206,8 @@ function ContextLossWatcher({ onError }: { onError: () => void }) {
   return null;
 }
 
-function StudioLighting() {
+function StudioLighting({ mobile }: { mobile: boolean }) {
+  const shadowSize = mobile ? 512 : 1024;
   return (
     <>
       <ambientLight intensity={0.62} />
@@ -215,7 +216,7 @@ function StudioLighting() {
         position={[5, 8, 7]}
         intensity={2.3}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={9}
@@ -224,7 +225,7 @@ function StudioLighting() {
       />
       <directionalLight position={[-7, 3, 5]} intensity={0.85} color="#d9ecff" />
       <spotLight position={[0, 7, -5]} angle={0.85} penumbra={1} intensity={22} distance={24} color="#fff2d2" />
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={mobile ? 64 : 128} frames={1}>
         <Lightformer form="rect" intensity={2.6} color="#fff8e8" position={[0, 5, -5]} scale={[11, 4, 1]} />
         <Lightformer form="rect" intensity={1.5} color="#e4f4ff" position={[-7, 1, 2]} rotation-y={Math.PI / 2} scale={[7, 5, 1]} />
         <Lightformer form="circle" intensity={1.3} color="#ffffff" position={[6, 2, 4]} scale={3.2} />
@@ -235,10 +236,14 @@ function StudioLighting() {
 
 export default function ProduceIntroScene({ mobile, active, onReady, onError }: ProduceIntroSceneProps) {
   const items = mobile ? mobileItems : desktopItems;
+  const dpr: [number, number] = mobile ? [1, 1.15] : [1, 1.5];
+  const contactShadowResolution = mobile ? 128 : 256;
+  const contactShadowScale = mobile ? 8 : 12;
+
   return (
     <Canvas
       shadows
-      dpr={mobile ? [1, 1.25] : [1, 1.7]}
+      dpr={dpr}
       camera={{ position: [0, 0.5, mobile ? 13.1 : 11.4], fov: mobile ? 43 : 42, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
@@ -249,17 +254,17 @@ export default function ProduceIntroScene({ mobile, active, onReady, onError }: 
     >
       <color attach="background" args={["#f1ecdf"]} />
       <fog attach="fog" args={["#f1ecdf", 16, 30]} />
-      <StudioLighting />
+      <StudioLighting mobile={mobile} />
       {items.map((item, index) => (
         <FallingProduce key={`${item.kind}-${index}`} item={item} active={active} />
       ))}
       <ContactShadows
         position={[0, mobile ? -4.5 : -4.1, 0]}
-        scale={mobile ? 12 : 20}
+        scale={contactShadowScale}
         opacity={0.22}
         blur={2.6}
         far={5}
-        resolution={mobile ? 256 : 512}
+        resolution={contactShadowResolution}
         color="#2b3c29"
       />
       <IntroCamera mobile={mobile} active={active} />

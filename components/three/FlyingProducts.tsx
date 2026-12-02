@@ -95,7 +95,7 @@ function FlyingProduct({
       targetZ = targetPoint.current.z;
     }
 
-    const t = Math.min(1, elapsed.current / 1.15);
+    const t = Math.min(1, elapsed.current / 0.65);
     const travel = easeInOut(Math.min(1, t / 0.58));
     const drop = t > 0.58 ? easeOutBounce((t - 0.58) / 0.42) : 0;
 

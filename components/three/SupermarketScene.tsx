@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, type MutableRefObject } from "react";
 import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Preload } from "@react-three/drei";
+import { Preload } from "@react-three/drei";
 import * as THREE from "three";
 import type { CategoryId, Vec3 } from "@/lib/categories";
 import type { FlyingItem } from "@/lib/cart";
@@ -54,17 +54,17 @@ export default function SupermarketScene({
       shadows
       className="store-canvas"
       style={{ touchAction: "none" }}
-      dpr={[1, 1.45]}
+      dpr={[1, 1.5]}
       camera={{ position: view.camera, fov: 43, near: 0.1, far: 120 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.02;
+        gl.toneMappingExposure = 1.04;
         gl.outputColorSpace = THREE.SRGBColorSpace;
       }}
     >
-      <color attach="background" args={["#E9E3D6"]} />
-      <fog attach="fog" args={["#E9E3D6", 30, 76]} />
+      <color attach="background" args={["#EAE2D3"]} />
+      <fog attach="fog" args={["#EAE2D3", 32, 76]} />
       <Suspense fallback={null}>
         <SupermarketEnvironment onOpenCart={onOpenCart} />
         <SupermarketShelves
@@ -82,16 +82,6 @@ export default function SupermarketScene({
           placements={trolleyPlan.placements}
           controlsRef={controlsRef}
           onComplete={onFlyingComplete}
-        />
-        <ContactShadows
-          userData={{ ignoreFloorRaycast: true }}
-          position={[0, 0.02, -4]}
-          scale={45}
-          opacity={0.28}
-          blur={2.4}
-          far={6}
-          resolution={512}
-          color="#3B4B38"
         />
         <CameraRig controlsRef={controlsRef} />
         <FloorClickController />

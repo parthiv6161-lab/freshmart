@@ -48,10 +48,13 @@ export function ProduceIntro() {
   const [phase, setPhase] = useState<IntroPhase>("loading");
   const [mobile, setMobile] = useState(false);
   const [active, setActive] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const phaseRef = useRef<IntroPhase>("loading");
   const doneRef = useRef(false);
   const completionTimer = useRef<number | null>(null);
   const revealTimer = useRef<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   const setIntroPhase = useCallback((next: IntroPhase) => {
     phaseRef.current = next;
@@ -108,13 +111,29 @@ export function ProduceIntro() {
   }, [forceDone]);
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: "50px", threshold: 0.1 }
+    );
+
+    observerRef.current.observe(container);
+    return () => observerRef.current?.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (phase !== "loading") return;
     const readyTimer = window.setTimeout(handleReady, READY_FALLBACK);
     return () => window.clearTimeout(readyTimer);
   }, [phase, handleReady]);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || !isVisible) return;
     completionTimer.current = window.setTimeout(finish, INTRO_DURATION * 1000);
     return () => {
       if (completionTimer.current !== null) {
@@ -122,7 +141,7 @@ export function ProduceIntro() {
         completionTimer.current = null;
       }
     };
-  }, [active, finish]);
+  }, [active, isVisible, finish]);
 
   useEffect(() => {
     const deadlineTimer = window.setTimeout(forceDone, HARD_DEADLINE);
@@ -141,6 +160,7 @@ export function ProduceIntro() {
     <>
       {phase !== "done" && (
         <motion.div
+          ref={containerRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: phase === "revealing" ? 0 : 1 }}
           transition={{ duration: phase === "revealing" ? REVEAL_DURATION : 0.45, ease: "easeInOut" }}
@@ -151,7 +171,7 @@ export function ProduceIntro() {
         >
           <div className="absolute inset-0 opacity-90">
             <SceneBoundary onError={forceDone}>
-              <ProduceIntroScene mobile={mobile} active={active} onReady={handleReady} onError={forceDone} />
+              <ProduceIntroScene mobile={mobile} active={active && isVisible} onReady={handleReady} onError={forceDone} />
             </SceneBoundary>
           </div>
 

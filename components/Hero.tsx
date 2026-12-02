@@ -1,16 +1,111 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { motion } from "framer-motion";
 import { ArrowRight, Move3D, Play, Sparkles } from "lucide-react";
 
-const StorefrontScene = dynamic(() => import("@/components/three/StorefrontScene"), {
-  ssr: false,
-  loading: () => null,
-});
+function HeroVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [shouldPlay, setShouldPlay] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const mediaQueryRef = useRef<MediaQueryList | null>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    mediaQueryRef.current = mediaQuery;
+
+    const handleChange = () => {
+      setReducedMotion(mediaQuery.matches);
+      if (mediaQuery.matches && videoRef.current) {
+        videoRef.current.pause();
+      }
+    };
+
+    mediaQuery.addEventListener?.("change", handleChange);
+    return () => mediaQuery.removeEventListener?.("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: "100px", threshold: 0.1 }
+    );
+
+    observerRef.current.observe(container);
+    return () => observerRef.current?.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (reducedMotion) {
+      video.pause();
+      setShouldPlay(false);
+      return;
+    }
+
+    if (isVisible && !shouldPlay) {
+      setShouldPlay(true);
+      video.play().catch(() => {});
+    } else if (!isVisible && shouldPlay) {
+      video.pause();
+      setShouldPlay(false);
+    }
+  }, [isVisible, reducedMotion, shouldPlay]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="absolute inset-0 overflow-hidden rounded-[48px]"
+      aria-hidden="true"
+    >
+      <video
+        ref={videoRef}
+        src="/images/Freshmart_Storefront_Animation_Journey.webm"
+        poster="/images/Freshmart_Storefront_Animation_Journey_poster.webp"
+        className="h-full w-full object-cover object-center"
+        autoPlay
+        muted
+        playsInline
+        loop
+        preload="metadata"
+        disablePictureInPicture
+        disableRemotePlayback
+        aria-hidden="true"
+      >
+        <source
+          src="/images/Freshmart_Storefront_Animation_Journey.webm"
+          type="video/webm"
+        />
+        <source
+          src="/images/Freshmart_Storefront_Animation_Journey.mp4"
+          type="video/mp4"
+        />
+      </video>
+      {reducedMotion && (
+        <img
+          src="/images/Freshmart_Storefront_Animation_Journey_poster.webp"
+          alt="Freshmart storefront"
+          className="h-full w-full object-cover object-center"
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
+}
 
 export function Hero() {
   const root = useRef<HTMLDivElement>(null);
@@ -115,9 +210,7 @@ export function Hero() {
 
         <div className="hero-scene relative h-[360px] sm:h-[460px] lg:h-[600px]">
           <div className="absolute inset-0 rounded-[48px] bg-gradient-to-br from-[#F7EDD7] via-[#FFFDF7] to-[#E4F0CF] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]" />
-          <div className="absolute inset-0 overflow-hidden rounded-[48px]">
-            <StorefrontScene />
-          </div>
+          <HeroVideo />
           <motion.div
             animate={{ y: [0, -10, 0] }}
             transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
@@ -128,13 +221,13 @@ export function Hero() {
             </span>
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-forest-400">
-                Fully interactive
+                Storefront journey
               </p>
               <p className="text-xs font-bold text-forest-800">Walk. Pick. Shop.</p>
             </div>
           </motion.div>
           <div className="glass absolute right-4 top-6 rounded-2xl px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-forest-600 shadow-card sm:right-6">
-            Live 3D store
+            Welcome to Freshmart
           </div>
         </div>
       </div>

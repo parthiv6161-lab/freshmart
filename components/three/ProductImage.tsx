@@ -25,12 +25,9 @@ export function ProductImage({ src }: ProductImageProps) {
       <meshStandardMaterial
         map={texture}
         color="#FFFFFF"
-        transparent
-        opacity={1}
-        alphaTest={0.035}
+        alphaTest={0.2}
         roughness={0.5}
         metalness={0.02}
-        depthWrite={false}
         side={THREE.DoubleSide}
         toneMapped={false}
       />
